@@ -1,6 +1,6 @@
 {
   "2026-01-29": {
-    "c52574034e05": {"region": "Île-de-France", "device_manufacturer": "samsung", "android_api": 38, "app_version": "1.4.1", "first_seen": "2026-01-29", "last_seen": "2026-01-29", "days_active_last_30": 0, "total_ai_credits": 0, "grade_level": "Collège", "city": "Paris", "device_model": "SM-S931B"}
+    "c52574034e05": {"region": "Ile-de-France", "device_manufacturer": "samsung", "android_api": 38, "app_version": "1.4.1", "first_seen": "2026-01-29", "last_seen": "2026-01-29", "days_active_last_30": 0, "total_ai_credits": 0, "grade_level": "Collège", "city": "Paris", "device_model": "SM-S931B"}
   },
   "2026-12-19": {
     "c52574034e05": {"region": "Pays de la Loire", "device_manufacturer": "samsung", "android_api": 37, "app_version": "1.4.1", "first_seen": "2026-12-09", "last_seen": "2026-12-19", "days_active_last_30": 13, "total_ai_credits": 11, "grade_level": "Terminale", "city": "Nantes", "device_model": "SM-S918B"}
