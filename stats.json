@@ -6,6 +6,6 @@
     "c52574034e05": {"region": "Pays de la Loire", "device_manufacturer": "samsung", "android_api": 37, "app_version": "1.4.1", "first_seen": "2026-12-09", "last_seen": "2026-12-19", "days_active_last_30": 13, "total_ai_credits": 11, "grade_level": "Terminale", "city": "Nantes", "device_model": "SM-S918B"}
   },
   "2026-12-22": {
-    "2f47ffc4b278": {"region": "Pays de la Loire", "device_manufacturer": "motorola", "android_api": 34, "app_version": "1.4.1", "first_seen": "2026-12-13", "last_seen": "2026-12-22", "days_active_last_30": 8, "total_ai_credits": 0, "grade_level": "Terminale", "city": "Coueron", "device_model": "moto e14"}
+    "2f47ffc4b278": {"region": "Pays de la Loire", "device_manufacturer": "motorola", "android_api": 34, "app_version": "1.4.1", "first_seen": "2026-12-22", "last_seen": "2026-12-22", "days_active_last_30": 1, "total_ai_credits": 0, "grade_level": "Inconnue", "city": "Coueron", "device_model": "moto e14"}
   }
 }
