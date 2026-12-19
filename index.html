@@ -208,8 +208,20 @@ const C={teal:'#1D9E75',purple:'#7F77DD',blue:'#378ADD',amber:'#BA7517',coral:'#
 const dim=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
 const PAL=[C.teal,C.purple,C.blue,C.amber,C.coral,C.green,'#00BCD4','#9C27B0'];
 const GRID=isDark?'rgba(255,255,255,.05)':'rgba(0,0,0,.05)',TICK=isDark?'#57534e':'#a8a29e';
-const API_NAMES={37:'Android 17',36:'Android 16',35:'Android 15',34:'Android 14',33:'Android 13',32:'Android 12.1',31:'Android 12',30:'Android 11',29:'Android 10',28:'Android 9',27:'Android 8.1',26:'Android 8.0',25:'Android 7.1',24:'Android 7.0'};
-Chart.defaults.font.family="'Nunito Sans',system-ui,sans-serif";
+const API_NAMES = {
+    38: 'Android 18',
+    37: 'Android 17',
+    36: 'Android 16',
+    35: 'Android 15',
+    34: 'Android 14',
+    33: 'Android 13',
+    32: 'Android 12.1',
+    31: 'Android 12',
+    30: 'Android 11',
+    29: 'Android 10',
+    28: 'Android 9'
+};
+  Chart.defaults.font.family="'Nunito Sans',system-ui,sans-serif";
 
 let RAW=[],PROF={},state={p1:30,p3:30},charts={},map=null;
 const iso=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
