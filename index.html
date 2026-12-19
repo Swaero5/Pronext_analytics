@@ -318,9 +318,9 @@ function render(chartsOnly){
   document.getElementById('credits').innerHTML=cm.map(([l,v,s,b])=>`<div><div class="cm-label">${l}</div><div class="cm-value">${v}</div><div class="cm-sub">${s}</div>${b}</div>`).join('');
 
   // tops
-  const by=(f,w)=>{const o={};uids.forEach(u=>{const k=f(PROF[u]);o[k]=w?(o[k]||0)+(PROF[u].total_ai_credits||0):(o[k]||new Set()).add(u)});return o};
-  topList('topCities',knownOnly(by(p=>p.city||'Inconnue')),'teal-bar');
-  topList('topRegions',knownOnly(by(p=>p.region||'Inconnue')),'purple-bar');
+  const byAll=f=>{const o={};recs.forEach(r=>{const k=f(r.v);if(k&&!isUnknownName(k))inc(o,k,r.uid)});return o};
+  topList('topCities',byAll(v=>v.city),'teal-bar');
+  topList('topRegions',byAll(v=>v.region),'purple-bar');
   topList('topManu',by(p=>p.device_manufacturer||'Inconnu'),'blue-bar');
   topList('topModels',by(p=>p.device_model||'Inconnu'),'amber-bar');
   topList('topVer',by(p=>p.app_version?'v'+p.app_version:'Inconnue'),'green-bar');
@@ -343,7 +343,7 @@ function render(chartsOnly){
   const gc={};Object.keys(PROF).forEach(u=>{const k=gradeOf(u);gc[k]=(gc[k]||0)+1});
   const ge=Object.entries(gc).sort((a,b)=>b[1]-a[1]);
   donut('gradeChart',ge.map(e=>e[0]),ge.map(e=>e[1]),ge.map((_,i)=>dim(PAL[i%PAL.length],.85)));
-  buildMap(knownOnly(by(p=>p.city||'Inconnue')));
+  buildMap(byAll(v=>v.city));
 }
 
 // ── Rapports ──
