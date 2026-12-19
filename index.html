@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pronext — Analytics</title>
+<meta name="theme-color" content="#2E7D5A">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet">
+<style>
+:root{--bg:#f5f3ee;--surface:#fff;--text-1:#1c1917;--text-2:#78716c;--text-3:#a8a29e;--border:rgba(0,0,0,.07);
+--teal-fill:#e1f5ee;--teal-mid:#1D9E75;--teal-dark:#085041;--amber-fill:#faeeda;--amber-mid:#BA7517;--amber-dark:#633806;
+--coral-fill:#faece7;--coral-mid:#D85A30;--coral-dark:#712B13;--purple-fill:#eeedfe;--purple-mid:#7F77DD;--purple-dark:#3C3489;
+--blue-fill:#e6f1fb;--blue-mid:#378ADD;--blue-dark:#0C447C;--green-fill:#eaf3de;--green-mid:#639922;--green-dark:#27500A;
+--r-sm:16px;--r-md:20px;--r-lg:28px}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1917;--surface:#242220;--text-1:#f5f0eb;--text-2:#a8a29e;--text-3:#57534e;--border:rgba(255,255,255,.07);
+--teal-fill:#085041;--teal-dark:#9FE1CB;--amber-fill:#633806;--amber-dark:#FAC775;--coral-fill:#712B13;--coral-dark:#F5C4B3;
+--purple-fill:#3C3489;--purple-dark:#CECBF6;--blue-fill:#0C447C;--blue-dark:#B5D4F4;--green-fill:#27500A;--green-dark:#C0DD97}}
+*{box-sizing:border-box}
+.material-symbols-rounded{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;user-select:none;font-size:20px;line-height:1}
+body{margin:0;font-family:'Nunito Sans',system-ui,sans-serif;background:var(--bg);color:var(--text-1);-webkit-font-smoothing:antialiased;font-size:14px}
+.page{max-width:1040px;margin:0 auto;padding:44px 24px 80px}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{width:44px;height:44px;padding:2px}
+.brand-icon img{width:100%;height:100%;object-fit:contain;border-radius:10px}
+.brand-name{font-family:Nunito,sans-serif;font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.brand-sub{font-size:12px;color:var(--text-3);font-weight:500}
+.pill{font-size:13px;color:var(--text-3);background:var(--surface);padding:8px 14px;border-radius:40px;border:1px solid var(--border)}
+.head-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select{font:700 13px Nunito,sans-serif;color:var(--text-1);background:var(--surface);border:1.5px solid var(--teal-mid);border-radius:40px;padding:8px 14px;cursor:pointer}
+.section-title{font-family:Nunito,sans-serif;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--text-3);margin:32px 0 12px}
+.age-card{background:var(--teal-fill);border-radius:var(--r-lg);padding:20px 24px;margin-bottom:24px;display:flex;align-items:center;flex-wrap:wrap;gap:20px}
+.age-icon{width:40px;height:40px;background:var(--teal-mid);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff}
+.age-main{display:flex;align-items:center;gap:10px}
+.age-label,.age-fl{font-size:11px;font-weight:600;color:var(--teal-mid);text-transform:uppercase;letter-spacing:.06em}
+.age-value{font-family:Nunito,sans-serif;font-size:22px;font-weight:800;color:var(--teal-dark)}
+.age-divider{width:1px;height:36px;background:var(--teal-mid);opacity:.2}
+.age-fields{display:flex;gap:24px;flex-wrap:wrap}
+.age-fv{font-size:14px;font-weight:700;color:var(--teal-dark);font-family:Nunito,sans-serif}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.stat-card{border-radius:var(--r-md);padding:22px 20px 18px;display:flex;flex-direction:column;gap:4px}
+.card-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;color:#fff}
+.card-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.card-value{font-family:Nunito,sans-serif;font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1;margin:4px 0 2px}
+.card-sub{font-size:12px;opacity:.65}
+.card-badge{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:3px 10px;border-radius:40px;font-size:11px;font-weight:700;align-self:flex-start}
+.badge-up{background:#d1fae5;color:#065f46}.badge-down{background:#fee2e2;color:#991b1b}.badge-flat{background:rgba(0,0,0,.07);color:var(--text-2)}
+.teal{background:var(--teal-fill)}.amber{background:var(--amber-fill)}.coral{background:var(--coral-fill)}.purple{background:var(--purple-fill)}.blue{background:var(--blue-fill)}.green{background:var(--green-fill)}
+.teal .card-icon{background:var(--teal-mid)}.amber .card-icon{background:var(--amber-mid)}.coral .card-icon{background:var(--coral-mid)}.purple .card-icon{background:var(--purple-mid)}.blue .card-icon{background:var(--blue-mid)}.green .card-icon{background:var(--green-mid)}
+.teal .card-label{color:var(--teal-mid)}.amber .card-label{color:var(--amber-mid)}.coral .card-label{color:var(--coral-mid)}.purple .card-label{color:var(--purple-mid)}.blue .card-label{color:var(--blue-mid)}.green .card-label{color:var(--green-mid)}
+.teal .card-value,.teal .card-sub{color:var(--teal-dark)}.amber .card-value,.amber .card-sub{color:var(--amber-dark)}.coral .card-value,.coral .card-sub{color:var(--coral-dark)}.purple .card-value,.purple .card-sub{color:var(--purple-dark)}.blue .card-value,.blue .card-sub{color:var(--blue-dark)}.green .card-value,.green .card-sub{color:var(--green-dark)}
+.chart-card,.chart-card-sm{background:var(--surface);border-radius:var(--r-lg);padding:24px;border:1px solid var(--border);margin-top:14px}
+.chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.chart-title{font-family:Nunito,sans-serif;font-size:17px;font-weight:800;letter-spacing:-.01em}
+.chart-sub{font-size:12px;color:var(--text-3);margin-top:2px}
+.period-row{display:flex;gap:6px}
+.period-btn{padding:7px 16px;border:1.5px solid var(--border);background:transparent;color:var(--text-2);border-radius:40px;cursor:pointer;font:700 13px Nunito,sans-serif}
+.period-btn.active{background:var(--teal-mid);border-color:var(--teal-mid);color:#fff}
+.chart-wrap{height:300px;position:relative}.chart-wrap-sm{height:230px;position:relative;margin-top:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.row2>*,.row3>*{margin-top:14px}
+.map-wrap{height:380px;border-radius:16px;overflow:hidden;margin-top:16px;position:relative;z-index:0;border:1px solid var(--border)}
+.map-loading{position:absolute;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text-3);font-weight:600;background:var(--bg)}
+.map-popup-name{font-family:Nunito,sans-serif;font-weight:800;font-size:14px}.map-popup-count{color:#78716c}
+.top-list{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.top-item{display:flex;align-items:center;gap:10px}
+.top-rank{font:800 13px Nunito,sans-serif;color:var(--text-3);width:18px;text-align:right}
+.top-bar-wrap{flex:1;height:28px;background:var(--bg);border-radius:8px;overflow:hidden;position:relative}
+.top-bar{height:100%;border-radius:8px;transition:width .6s cubic-bezier(.16,1,.3,1)}
+.teal-bar{background:var(--teal-fill)}.purple-bar{background:var(--purple-fill)}.amber-bar{background:var(--amber-fill)}.blue-bar{background:var(--blue-fill)}.coral-bar{background:var(--coral-fill)}.green-bar{background:var(--green-fill)}
+.top-bar-label,.top-bar-count{position:absolute;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700}
+.top-bar-label{left:10px;max-width:calc(100% - 60px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top-bar-count{right:10px;color:var(--text-2)}
+.credits-card{background:var(--purple-fill);border-radius:var(--r-lg);padding:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px}
+.cm-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--purple-mid);margin-bottom:4px}
+.cm-value{font:800 30px Nunito,sans-serif;color:var(--purple-dark);letter-spacing:-.03em;line-height:1}
+.cm-sub{font-size:12px;color:var(--purple-dark);opacity:.65;margin-top:2px}
+.api-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.api-pill{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:40px;padding:6px 14px 6px 10px;font-size:12px;font-weight:700}
+.api-pill-dot{width:10px;height:10px;border-radius:50%}.api-pill-pct{color:var(--text-3);font-weight:600}
+.goal{margin-top:14px}.goal-head{display:flex;justify-content:space-between;font:700 13px Nunito,sans-serif;margin-bottom:6px}
+.goal-track{height:14px;border-radius:10px;background:var(--bg);overflow:hidden}.goal-fill{height:100%;border-radius:10px;transition:width .8s cubic-bezier(.16,1,.3,1)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th{text-align:left;font:700 11px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3);padding:8px 6px}
+td{padding:9px 6px;border-top:1px solid var(--border)}.tag{background:var(--coral-fill);color:var(--coral-dark);border-radius:40px;padding:2px 10px;font-weight:700;font-size:11px;white-space:nowrap}
+.tbl-scroll{overflow-x:auto}
+.footer{margin-top:48px;padding:20px 24px;background:var(--surface);border-radius:var(--r-md);border:1px solid var(--border);display:flex;gap:14px}
+.footer-dot{width:10px;height:10px;border-radius:50%;background:var(--teal-mid);flex-shrink:0;margin-top:5px}
+.footer-title{font-weight:700;margin-bottom:4px}.footer-body{font-size:13px;color:var(--text-2);line-height:1.6}
+.loading-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50vh;gap:16px}
+.spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--teal-mid);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.frow{display:flex;gap:6px;flex-wrap:wrap}
+.rep{border-top:1px solid var(--border);padding:12px 0}
+.rep summary{cursor:pointer;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700}
+.rep .meta{color:var(--text-3);font-size:12px;font-weight:600;margin-left:auto}
+.rep h4{margin:12px 0 4px;font:800 11px Nunito,sans-serif;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em}
+.rep pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border-radius:12px;padding:12px;font:12px/1.5 ui-monospace,Menlo,monospace;max-height:240px;overflow:auto;margin:0}
+.ucom{background:var(--blue-fill);color:var(--blue-dark);border-radius:12px;padding:10px 14px;margin-top:8px;font-weight:600}
+.tag.ok{background:var(--green-fill);color:var(--green-dark)}.tag.warn{background:var(--amber-fill);color:var(--amber-dark)}
+#content{opacity:0;animation:fadeIn .35s ease .05s forwards}@keyframes fadeIn{to{opacity:1}}
+@media(max-width:680px){.page{padding:24px 14px 60px}.cards-grid{grid-template-columns:1fr 1fr}.row2{grid-template-columns:1fr}.chart-wrap{height:230px}.age-divider{display:none}.map-wrap{height:280px}.card-value{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="page">
+<div id="loading" class="loading-wrap"><div class="spinner"></div><p style="color:var(--text-3);font-weight:600">Chargement des données…</p></div>
+<div id="content" style="display:none">
+
+<header class="header">
+  <div class="brand"><div class="brand-icon"><img src="logo-pronext.png" alt="Pronext"></div>
+    <div><div class="brand-name">Pronext</div><div class="brand-sub">Tableau de bord · Statistiques d'utilisation</div></div></div>
+  <div class="head-right">
+    <div class="pill" id="headerDate">—</div>
+  </div>
+</header>
+
+<div class="age-card">
+  <div class="age-main"><div class="age-icon"><span class="material-symbols-rounded">schedule</span></div>
+    <div><div class="age-label">Âge de l'app</div><div class="age-value" id="appAge">—</div></div></div>
+  <div class="age-divider"></div>
+  <div class="age-fields">
+    <div><div class="age-fl">Lancée le</div><div class="age-fv" id="firstDate">—</div></div>
+    <div><div class="age-fl">Dernière activité</div><div class="age-fv" id="lastDate">—</div></div>
+  </div>
+</div>
+
+<div class="section-title">Utilisation</div>
+<div class="cards-grid" id="kpis"></div>
+
+<div class="chart-card">
+  <div class="chart-header"><div><div class="chart-title">Activité quotidienne</div><div class="chart-sub">Nouveaux utilisateurs et utilisateurs récurrents, par jour</div></div>
+    <div class="period-row" data-k="p1"></div></div>
+  <div class="chart-wrap"><canvas id="dailyChart"></canvas></div>
+</div>
+
+<div class="section-title">Engagement</div>
+<div class="row2">
+  <div class="chart-card">
+    <div class="chart-title">Fréquence d'usage</div><div class="chart-sub">Jours actifs sur les 30 derniers jours</div>
+    <div class="chart-wrap-sm"><canvas id="freqChart"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Niveaux de classe</div><div class="chart-sub">Répartition des utilisateurs</div>
+    <div class="chart-wrap-sm"><canvas id="gradeChart"></canvas></div>
+  </div>
+</div>
+<div class="chart-card">
+  <div class="chart-title">Utilisateurs actifs par classe</div><div class="chart-sub">7 derniers jours</div>
+  <div class="chart-wrap-sm"><canvas id="gradeDayChart"></canvas></div>
+</div>
+
+<div class="section-title">Crédits IA</div>
+<div class="credits-card" id="credits"></div>
+<div class="chart-card">
+  <div class="chart-header"><div><div class="chart-title">Crédits IA par jour</div><div class="chart-sub">Crédits consommés chaque jour (écart du cumul par utilisateur)</div></div>
+    <div class="period-row" data-k="p3"></div></div>
+  <div class="chart-wrap"><canvas id="creditsChart"></canvas></div>
+</div>
+<div class="section-title">Géographie</div>
+<div class="chart-card">
+  <div class="chart-title">Carte des utilisateurs</div>
+  <div class="chart-sub">Contour des villes · vert → rouge = nombre d'utilisateurs uniques</div>
+  <div class="map-wrap"><div id="cityMap" style="height:100%"></div><div class="map-loading" id="mapLoading">Localisation des villes…</div></div>
+</div>
+<div class="row2">
+  <div class="chart-card-sm"><div class="chart-title">Top villes</div><div class="chart-sub">Utilisateurs uniques</div><div class="top-list" id="topCities"></div></div>
+  <div class="chart-card-sm"><div class="chart-title">Régions</div><div class="chart-sub">Utilisateurs uniques</div><div class="top-list" id="topRegions"></div></div>
+</div>
+
+<div class="section-title">Appareils & versions</div>
+<div class="row2">
+  <div class="chart-card-sm"><div class="chart-title">Fabricants</div><div class="chart-sub">Marques les plus utilisées</div><div class="top-list" id="topManu"></div></div>
+  <div class="chart-card-sm"><div class="chart-title">Modèles</div><div class="chart-sub">Modèles les plus utilisés</div><div class="top-list" id="topModels"></div></div>
+</div>
+<div class="row2">
+  <div class="chart-card-sm"><div class="chart-title">Versions de l'app</div><div class="chart-sub">Les utilisateurs font-ils les mises à jour ?</div><div class="top-list" id="topVer"></div></div>
+  <div class="chart-card-sm"><div class="chart-title">Versions Android</div><div class="chart-sub">Niveaux d'API</div><div class="api-pills" id="apiPills"></div></div>
+</div>
+
+<div class="section-title">Rapports utilisateurs</div>
+<div class="cards-grid" id="repKpis"><div class="chart-sub">Chargement des rapports…</div></div>
+<div class="chart-card">
+  <div class="chart-title">Rapports par jour</div><div class="chart-sub">Réussis et en erreur</div>
+  <div class="chart-wrap-sm"><canvas id="repChart"></canvas></div>
+</div>
+<div class="row3">
+  <div class="chart-card-sm"><div class="chart-title">Fonctionnalités</div><div class="chart-sub">Stratégie IA concernée</div><div class="top-list" id="repStrat"></div></div>
+  <div class="chart-card-sm"><div class="chart-title">Types d'erreurs</div><div class="chart-sub">Classées automatiquement</div><div class="top-list" id="repErr"></div></div>
+  <div class="chart-card-sm"><div class="chart-title">Versions de l'app</div><div class="chart-sub">Version au moment du rapport</div><div class="top-list" id="repVer"></div></div>
+</div>
+<div class="chart-card">
+  <div class="chart-header"><div><div class="chart-title">Détail des rapports</div><div class="chart-sub" id="repCount"></div></div>
+    <div class="frow" id="repFilters"></div></div>
+  <div id="repList"></div>
+</div>
+
+<footer class="footer"><div class="footer-dot"></div><div>
+  <div class="footer-title">Données 100% anonymes</div>
+  <div class="footer-body">Ce tableau de bord affiche uniquement des statistiques d'utilisation anonymes de Pronext. Aucune donnée personnelle (nom, email, identifiants Pronote…) n'est collectée ni stockée. Seule la ville est affichée, jamais de position précise. Votre vie privée est respectée.</div></div></footer>
+</div></div>
+
+<script>
+const DATA_URL='https://raw.githubusercontent.com/Swaero5/pronext-stats/main/stats.json';
+const isDark=matchMedia('(prefers-color-scheme: dark)').matches;
+const C={teal:'#1D9E75',purple:'#7F77DD',blue:'#378ADD',amber:'#BA7517',coral:'#D85A30',green:'#639922'};
+const dim=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+const PAL=[C.teal,C.purple,C.blue,C.amber,C.coral,C.green,'#00BCD4','#9C27B0'];
+const GRID=isDark?'rgba(255,255,255,.05)':'rgba(0,0,0,.05)',TICK=isDark?'#57534e':'#a8a29e';
+const API_NAMES={37:'Android 17',36:'Android 16',35:'Android 15',34:'Android 14',33:'Android 13',32:'Android 12.1',31:'Android 12',30:'Android 11',29:'Android 10',28:'Android 9',27:'Android 8.1',26:'Android 8.0',25:'Android 7.1',24:'Android 7.0'};
+Chart.defaults.font.family="'Nunito Sans',system-ui,sans-serif";
+
+let RAW=[],PROF={},state={p1:30,p3:30},charts={},map=null;
+const iso=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+const fmt=s=>{const[y,m,d]=s.split('-');return`${d}/${m}/${y}`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=x=>(x||0).toLocaleString('fr-FR');
+const gradeOf=u=>PROF[u].grade_level||'Inconnue';
+const dayMs=s=>Date.parse(s+'T00:00:00Z');
+const sum=a=>a.reduce((x,y)=>x+y,0);
+
+fetch(DATA_URL+'?v='+Date.now()).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(data=>{
+  Object.keys(data).sort().forEach(d=>Object.entries(data[d]).forEach(([uid,val])=>{
+    const v=val&&typeof val==='object'?val:{};
+    RAW.push({d,uid,v});
+    const p=PROF[uid]=Object.assign(PROF[uid]||{_first:d,_days:0},v);
+    p._last=d;p._days++;p._lastRec=v.last_seen||v.last_activity||d;
+  }));
+  document.querySelectorAll('.period-row').forEach(r=>{
+    const k=r.dataset.k;
+    r.innerHTML=[[7,'7 jours'],[30,'30 jours'],['all','Tout']].map(([n,l])=>`<button class="period-btn${n===30?' active':''}" onclick="setP('${k}','${n}',this)">${l}</button>`).join('');
+  });
+  document.getElementById('loading').style.display='none';
+  document.getElementById('content').style.display='block';
+  render();
+  loadReports();
+}).catch(e=>{document.getElementById('loading').innerHTML=`<div style="background:#fee2e2;border-radius:16px;padding:20px 24px;max-width:400px;text-align:center"><b style="color:#991b1b">Erreur de chargement</b><div style="font-size:13px;color:#b91c1c;margin-top:6px">${esc(e.message)}</div></div>`;console.error(e)});
+
+function setP(k,n,btn){state[k]=n==='all'?'all':+n;btn.parentNode.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render(true)}
+
+const arrow=(cur,prev)=>{
+  if(!prev&&!cur)return'<span class="card-badge badge-flat">Stable</span>';
+  if(!prev)return'<span class="card-badge badge-up">↑ Nouveau</span>';
+  const p=Math.round((cur-prev)/prev*100);
+  return`<span class="card-badge ${p>0?'badge-up':p<0?'badge-down':'badge-flat'}">${p>0?'↑':p<0?'↓':'='} ${p>0?'+':''}${p}% vs sem. préc.</span>`;
+};
+function mk(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id).getContext('2d'),cfg)}
+const tip={backgroundColor:isDark?'#2a2520':'#1c1917',titleColor:'#f5f0eb',bodyColor:'rgba(245,240,235,.8)',padding:12,cornerRadius:12};
+const scales=(stack)=>({y:{beginAtZero:true,stacked:stack,border:{display:false},grid:{color:GRID,drawTicks:false},ticks:{padding:10,precision:0,font:{size:12},color:TICK}},
+  x:{stacked:stack,border:{display:false},grid:{display:false},ticks:{padding:8,maxRotation:0,autoSkip:true,maxTicksLimit:10,font:{size:11},color:TICK}}});
+const baseOpt=(stack,legend)=>({responsive:true,maintainAspectRatio:false,plugins:{legend:{display:!!legend,position:'bottom',labels:{usePointStyle:true,boxWidth:8,color:TICK}},tooltip:tip},scales:scales(stack),interaction:{intersect:false,mode:'index'}});
+function topList(id,map,cls,suffix=''){
+  const el=document.getElementById(id);
+  const s=Object.entries(map).map(([k,v])=>[k,v instanceof Set?v.size:v]).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  if(!s.length||!s[0][1]){el.innerHTML='<div style="color:var(--text-3);padding:12px 0">Aucune donnée</div>';return}
+  const max=s[0][1];
+  el.innerHTML=s.map(([n,c],i)=>`<div class="top-item"><div class="top-rank">${i+1}</div><div class="top-bar-wrap"><div class="top-bar ${cls}" style="width:${Math.round(c/max*100)}%"></div><span class="top-bar-label">${esc(n)}</span><span class="top-bar-count">${num(c)}${suffix}</span></div></div>`).join('');
+}
+const inc=(o,k,u)=>(o[k]=o[k]||new Set()).add(u);
+
+function render(chartsOnly){
+  const recs=RAW;
+  const uids=[...new Set(recs.map(r=>r.uid))];
+  const dates=[...new Set(recs.map(r=>r.d))].sort();
+  const today=iso(0);
+  if(!dates.length){document.getElementById('kpis').innerHTML='<p>Aucune donnée pour ce segment.</p>';return}
+
+  // premier jour d'apparition par utilisateur (first_seen si dispo)
+  const first={},udates={};
+  uids.forEach(u=>{const fs=(PROF[u].first_seen||'').slice(0,10);first[u]=/^\d{4}-\d\d-\d\d$/.test(fs)?fs:PROF[u]._first;udates[u]=new Set()});
+  const byDay={};
+  recs.forEach(r=>{(byDay[r.d]=byDay[r.d]||new Set()).add(r.uid);udates[r.uid].add(r.d)});
+  const act=dates.map(d=>byDay[d].size);
+  const nw=dates.map(d=>[...byDay[d]].filter(u=>first[u]===d).length);
+  const ret=act.map((a,i)=>a-nw[i]);
+  // crédits / jour (écart du cumul par utilisateur)
+  const prevTot={},credDay=dates.map(()=>0),idx=Object.fromEntries(dates.map((d,i)=>[d,i]));
+  recs.forEach(r=>{const t=r.v.total_ai_credits??0,p=prevTot[r.uid]??0;credDay[idx[r.d]]+=Math.max(0,t-p);prevTot[r.uid]=t});
+
+  // périodes
+  const win=(a,b)=>new Set(recs.filter(r=>r.d>iso(b)&&r.d<=iso(a)).map(r=>r.uid)).size;
+  const cwin=(a,b)=>sum(dates.filter(d=>d>iso(b)&&d<=iso(a)).map(d=>credDay[idx[d]]));
+  const u7=win(0,7),u7p=win(7,14),c7=cwin(0,7),c7p=cwin(7,14),c30=cwin(0,30);
+  const prof=uids.map(u=>PROF[u]);
+  const freqOf=u=>PROF[u].days_active_last_30??[...udates[u]].filter(d=>d>iso(30)).length;
+  const freqs=uids.map(freqOf);
+  const returning=uids.filter(u=>Math.max(PROF[u].days_active_last_30||0,udates[u].size)>1).length;
+  const newToday=uids.filter(u=>first[u]===today).length;
+  const totalCr=sum(prof.map(p=>p.total_ai_credits||0));
+  const peak=Math.max(...act);
+
+  // en-tête
+  const ageDays=Math.floor((Date.now()-dayMs(RAW[0].d))/864e5);
+  document.getElementById('appAge').textContent=ageDays<7?`${ageDays} jour${ageDays>1?'s':''}`:ageDays<60?`${Math.floor(ageDays/7)} semaines`:`${Math.floor(ageDays/30)} mois`;
+  document.getElementById('firstDate').textContent=fmt(RAW[0].d);
+  const lastD=RAW[RAW.length-1].d,since=Math.floor((dayMs(today)-dayMs(lastD))/864e5);
+  document.getElementById('lastDate').textContent=fmt(lastD)+(since?` (il y a ${since} j)`:' (aujourd\'hui)');
+  document.getElementById('headerDate').textContent='Mis à jour le '+new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'});
+
+  // KPI
+  const cards=[
+    ['teal','group','Utilisateurs',uids.length,'uniques au total',''],
+    ['green','person_add','Nouveaux aujourd\'hui',newToday,`${uids.filter(u=>first[u]>iso(7)).length} sur 7 jours`,''],
+    ['blue','trending_up','Actifs 7 jours',u7,'utilisateurs uniques',arrow(u7,u7p)],
+    ['amber','refresh','Récurrents',returning,`${uids.length?Math.round(returning/uids.length*100):0}% des utilisateurs`,''],
+    ['purple','event_repeat','Jours actifs / 30j',(sum(freqs)/Math.max(1,freqs.length)).toFixed(1),'moyenne par utilisateur',''],
+    ['coral','bolt','Record',peak,'le '+fmt(dates[act.indexOf(peak)]),'']
+  ];
+  document.getElementById('kpis').innerHTML=cards.map(([c,i,l,v,s,b])=>`<div class="stat-card ${c}"><div class="card-icon"><span class="material-symbols-rounded">${i}</span></div><div class="card-label">${l}</div><div class="card-value">${v}</div><div class="card-sub">${s}</div>${b}</div>`).join('');
+
+
+  // crédits
+  const cm=[['Cette semaine',num(c7),'crédits · 7 derniers jours',arrow(c7,c7p)],['Ce mois-ci',num(c30),'crédits · 30 derniers jours',''],['Total cumulé',num(totalCr),'depuis le lancement',''],
+    ['Moyenne / user',(totalCr/Math.max(1,uids.length)).toFixed(1),'crédits par utilisateur',''],['Record individuel',num(Math.max(0,...prof.map(p=>p.total_ai_credits||0))),'crédits (1 utilisateur)','']];
+  document.getElementById('credits').innerHTML=cm.map(([l,v,s,b])=>`<div><div class="cm-label">${l}</div><div class="cm-value">${v}</div><div class="cm-sub">${s}</div>${b}</div>`).join('');
+
+  // tops
+  const by=(f,w)=>{const o={};uids.forEach(u=>{const k=f(PROF[u]);o[k]=w?(o[k]||0)+(PROF[u].total_ai_credits||0):(o[k]||new Set()).add(u)});return o};
+  topList('topCities',by(p=>p.city||'Inconnue'),'teal-bar');
+  topList('topRegions',by(p=>p.region||'Inconnue'),'purple-bar');
+  topList('topManu',by(p=>p.device_manufacturer||'Inconnu'),'blue-bar');
+  topList('topModels',by(p=>p.device_model||'Inconnu'),'amber-bar');
+  topList('topVer',by(p=>p.app_version?'v'+p.app_version:'Inconnue'),'green-bar');
+
+  // Android pills
+  const api={};uids.forEach(u=>{const a=PROF[u].android_api;if(a)inc(api,String(a),u)});
+  document.getElementById('apiPills').innerHTML=Object.entries(api).sort((a,b)=>b[0]-a[0]).map(([a,s],i)=>`<div class="api-pill"><div class="api-pill-dot" style="background:${dim(PAL[i%PAL.length],.85)}"></div>${API_NAMES[a]?API_NAMES[a]+' (API '+a+')':'API '+a}<span class="api-pill-pct">${Math.round(s.size/uids.length*100)}% · ${s.size}</span></div>`).join('')||'<span style="color:var(--text-3)">Aucune donnée</span>';
+
+  // graphiques
+  const cut=(a,k)=>{const n=state[k]==='all'?0:Math.max(0,a.length-state[k]);return a.slice(n)};
+  mk('dailyChart',{type:'bar',data:{labels:cut(dates,'p1'),datasets:[
+    {label:'Récurrents',data:cut(ret,'p1'),backgroundColor:dim(C.teal,.55),borderRadius:6},
+    {label:'Nouveaux',data:cut(nw,'p1'),backgroundColor:C.teal,borderRadius:6}]},options:baseOpt(true,true)});
+  mk('creditsChart',{type:'bar',data:{labels:cut(dates,'p3'),datasets:[{data:cut(credDay,'p3'),backgroundColor:dim(C.purple,.7),borderRadius:6}]},options:baseOpt(false)});
+  if(chartsOnly)return;
+
+  const fb=[0,0,0];freqs.forEach(f=>fb[f<=1?0:f<=5?1:2]++);
+  const donut=(id,l,d,cols)=>mk(id,{type:'doughnut',data:{labels:l,datasets:[{data:d,backgroundColor:cols,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right',labels:{usePointStyle:true,boxWidth:8,color:TICK}},tooltip:tip}}});
+  donut('freqChart',['1 jour','2–5 jours','6+ jours'],fb,[dim(C.coral,.8),dim(C.amber,.8),dim(C.teal,.9)]);
+  const gc={};Object.keys(PROF).forEach(u=>{const k=gradeOf(u);gc[k]=(gc[k]||0)+1});
+  const ge=Object.entries(gc).sort((a,b)=>b[1]-a[1]);
+  donut('gradeChart',ge.map(e=>e[0]),ge.map(e=>e[1]),ge.map((_,i)=>dim(PAL[i%PAL.length],.85)));
+  // actifs par jour et par classe (7 derniers jours, toutes classes)
+  const d7=[...new Set(RAW.map(r=>r.d))].sort().slice(-7);
+  mk('gradeDayChart',{type:'bar',data:{labels:d7,datasets:ge.slice(0,6).map(([gr],i)=>({label:gr,backgroundColor:dim(PAL[i%PAL.length],.85),borderRadius:4,
+    data:d7.map(d=>new Set(RAW.filter(r=>r.d===d&&gradeOf(r.uid)===gr).map(r=>r.uid)).size)}))},options:baseOpt(true,true)});
+  buildMap(by(p=>p.city||'Inconnue'));
+}
+
+// ── Rapports ──
+const REP_URL='https://raw.githubusercontent.com/Swaero5/pronext-stats/refs/heads/main/reports.json';
+let REPS=[],repF='all';
+const FILTERS=[['all','Tous'],['err','Erreurs'],['com','Commentaires'],['ano','Anomalies']];
+const userCom=r=>r.comment&&!/\n\tat |^[\w$]+(\.[\w$]+)+(Exception|Error)/.test(r.comment)?r.comment.trim():'';
+const errKind=r=>{if(!r.is_error)return null;const t=((r.response||'')+' '+(r.comment||'')).toLowerCase();
+  if(/503|high demand|unavailable/.test(t))return'Modèle surchargé (503)';
+  if(/timeout/.test(t))return'Délai dépassé (timeout)';
+  if(/limite de requ|429|quota/.test(t))return'Limite de requêtes';
+  return'Autre erreur'};
+const verOf=r=>(/App Version:\s*([\w.\-]+)/.exec(r.render_info||'')||[])[1]||null;
+const anomaly=r=>/ÉCHÉANCE : Dans -\d+ jours/.test(r.prompt||'')?'Échéance négative dans le prompt':null;
+const fdt=d=>fmt(d.slice(0,10))+' '+d.slice(11,16);
+const trunc=(t,n)=>{t=String(t||'');return esc(t.length>n?t.slice(0,n)+'\n… ('+(t.length-n)+' caractères de plus)':t)};
+
+function loadReports(){
+  fetch(REP_URL+'?v='+Date.now()).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(d=>{
+    REPS=(Array.isArray(d)?d:Object.values(d)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    document.getElementById('repFilters').innerHTML=FILTERS.map(([k,l])=>`<button class="period-btn${k==='all'?' active':''}" onclick="setRepF('${k}',this)">${l}</button>`).join('');
+    renderReports();
+  }).catch(e=>{document.getElementById('repKpis').innerHTML=`<div class="chart-sub">Rapports indisponibles (${esc(e.message)})</div>`;console.error(e)});
+}
+function setRepF(k,btn){repF=k;btn.parentNode.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderRepList()}
+function renderReports(){
+  const n=REPS.length,errs=REPS.filter(r=>r.is_error),coms=REPS.filter(userCom),anos=REPS.filter(anomaly);
+  const week=REPS.filter(r=>r.date.slice(0,10)>iso(7)).length;
+  const cards=[
+    ['blue','flag','Rapports',n,`${week} sur 7 jours`],
+    ['coral','error','Erreurs',errs.length,n?Math.round(errs.length/n*100)+'% des rapports':'—'],
+    ['teal','chat','Commentaires',coms.length,'écrits par les utilisateurs'],
+    ['purple','group','Rapporteurs',new Set(REPS.map(r=>r.id)).size,'utilisateurs distincts'],
+    ['amber','warning','Anomalies',anos.length,'détectées dans les prompts']
+  ];
+  document.getElementById('repKpis').innerHTML=cards.map(([c,i,l,v,s])=>`<div class="stat-card ${c}"><div class="card-icon"><span class="material-symbols-rounded">${i}</span></div><div class="card-label">${l}</div><div class="card-value">${v}</div><div class="card-sub">${s}</div></div>`).join('');
+  const days=[...new Set(REPS.map(r=>r.date.slice(0,10)))].sort();
+  const cnt=(d,e)=>REPS.filter(r=>r.date.slice(0,10)===d&&!!r.is_error===e).length;
+  mk('repChart',{type:'bar',data:{labels:days,datasets:[
+    {label:'Réussis',data:days.map(d=>cnt(d,false)),backgroundColor:dim(C.teal,.8),borderRadius:6},
+    {label:'Erreurs',data:days.map(d=>cnt(d,true)),backgroundColor:dim(C.coral,.85),borderRadius:6}]},options:baseOpt(true,true)});
+  const tally=f=>{const o={};REPS.forEach(r=>{const k=f(r);if(k)o[k]=(o[k]||0)+1});return o};
+  topList('repStrat',tally(r=>r.strategy),'blue-bar');
+  topList('repErr',tally(errKind),'coral-bar');
+  topList('repVer',tally(r=>{const v=verOf(r);return v?'v'+v:null}),'green-bar');
+  renderRepList();
+}
+function renderRepList(){
+  const f={all:()=>1,err:r=>r.is_error,com:userCom,ano:anomaly}[repF];
+  const list=REPS.filter(f);
+  document.getElementById('repCount').textContent=`${list.length} rapport${list.length>1?'s':''}${list.length>40?' · 40 plus récents affichés':''}`;
+  document.getElementById('repList').innerHTML=list.slice(0,40).map(r=>{
+    const ek=errKind(r),an=anomaly(r),uc=userCom(r);
+    return`<details class="rep"><summary>
+      <span class="tag ${r.is_error?'':'ok'}">${r.is_error?'Erreur':'OK'}</span>
+      <span>${esc(r.strategy||'—')} · ${esc(r.subject||'—')}</span>
+      ${ek?`<span class="tag warn">${esc(ek)}</span>`:''}${an?`<span class="tag warn">${esc(an)}</span>`:''}
+      <span class="meta">${esc(fdt(r.date))} · ${esc(String(r.id||'').slice(0,6))} · ${esc(verOf(r)?'v'+verOf(r):'')}</span></summary>
+      ${uc?`<div class="ucom">💬 ${esc(uc)}</div>`:''}
+      ${r.homework?`<h4>Devoir / contexte</h4><pre>${trunc(r.homework,500)}</pre>`:''}
+      <h4>Réponse</h4><pre>${trunc(r.response,1500)}</pre>
+      ${r.is_error&&r.comment&&!uc?`<h4>Trace d'erreur</h4><pre>${trunc(r.comment,800)}</pre>`:''}
+      <h4>Prompt</h4><pre>${trunc(r.prompt,1500)}</pre>
+      <h4>Rendu</h4><pre>${trunc(r.render_info,300)}</pre></details>`}).join('')||'<div style="color:var(--text-3);padding:16px 0">Aucun rapport dans cette catégorie.</div>';
+}
+
+// ── Carte ──
+const GC='pronext_geocode_cache_v2';
+const loadC=()=>{try{return JSON.parse(localStorage.getItem(GC))||{}}catch{return{}}};
+const saveC=c=>{try{localStorage.setItem(GC,JSON.stringify(c))}catch{}};
+function geocode(city,cache){
+  const k=city.toLowerCase().trim();
+  if(k in cache)return Promise.resolve(cache[k]);
+  return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&country=France&polygon_geojson=1&city='+encodeURIComponent(city),{headers:{'Accept-Language':'fr'}})
+    .then(r=>r.json()).then(res=>{const c=res&&res.length?{lat:+res[0].lat,lon:+res[0].lon,geojson:res[0].geojson||null}:null;cache[k]=c;saveC(cache);return c}).catch(()=>null);
+}
+function heat(t){const s=[[0,[29,158,117]],[.35,[250,210,60]],[.7,[240,130,40]],[1,[215,55,35]]];let a=s[0],b=s[3];
+  for(let i=0;i<3;i++)if(t>=s[i][0]&&t<=s[i+1][0]){a=s[i];b=s[i+1];break}
+  const f=(t-a[0])/(b[0]-a[0]||1);return`rgb(${a[1].map((v,i)=>Math.round(v+(b[1][i]-v)*f)).join(',')})`}
+function buildMap(cityMap){
+  const cities=Object.entries(cityMap).map(([k,v])=>[k,v.size]).filter(([n])=>n!=='Inconnue').sort((a,b)=>b[1]-a[1]);
+  const load=document.getElementById('mapLoading');
+  if(map){map.remove();map=null}
+  if(!cities.length){load.style.display='flex';load.textContent='Aucune ville à afficher';return}
+  load.style.display='flex';load.textContent='Localisation des villes…';
+  map=L.map('cityMap',{scrollWheelZoom:false}).setView([46.6,2.4],5);
+  const m=map;
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19}).addTo(m);
+  const cache=loadC(),max=cities[0][1],bounds=[];let pending=cities.length,delay=0;
+  cities.forEach(([name,count])=>{
+    const cached=name.toLowerCase().trim() in cache,wait=cached?0:delay;if(!cached)delay+=1100;
+    setTimeout(()=>geocode(name,cache).then(c=>{
+      if(m!==map)return;pending--;
+      if(c){const t=count/max,col=heat(t),pop=`<div class="map-popup-name">${esc(name)}</div><div class="map-popup-count">${count} utilisateur${count>1?'s':''} unique${count>1?'s':''}</div>`;
+        if(c.geojson){const l=L.geoJSON(c.geojson,{style:{color:col,weight:2,fillColor:col,fillOpacity:.25+.4*t}}).addTo(m).bindPopup(pop);bounds.push(l.getBounds())}
+        else{L.circleMarker([c.lat,c.lon],{radius:8+Math.sqrt(t)*18,color:col,weight:2,fillColor:col,fillOpacity:.35}).addTo(m).bindPopup(pop);bounds.push([c.lat,c.lon])}}
+      if(!pending){if(bounds.length){load.style.display='none';m.fitBounds(bounds,{padding:[40,40],maxZoom:10});setTimeout(()=>m.invalidateSize(),150)}else load.textContent='Villes non localisées'}
+    }),wait);
+  });
+}
+</script>
+</body>
+</html>
