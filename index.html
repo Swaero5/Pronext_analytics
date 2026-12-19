@@ -224,6 +224,7 @@ const num=x=>(x||0).toLocaleString('fr-FR');
 const gradeOf=u=>PROF[u].grade_level||'Inconnue';
 const dayMs=s=>Date.parse(s+'T00:00:00Z');
 const sum=a=>a.reduce((x,y)=>x+y,0);
+const isUnknownName=n=>!String(n||'').trim()||/^inconnu/i.test(String(n).trim());
 
 fetch(DATA_URL+'?v='+Date.now()).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(data=>{
   Object.keys(data).sort().forEach(d=>Object.entries(data[d]).forEach(([uid,val])=>{
@@ -263,6 +264,7 @@ function topList(id,map,cls,suffix=''){
   el.innerHTML=s.map(([n,c],i)=>`<div class="top-item"><div class="top-rank">${i+1}</div><div class="top-bar-wrap"><div class="top-bar ${cls}" style="width:${Math.round(c/max*100)}%"></div><span class="top-bar-label">${esc(n)}</span><span class="top-bar-count">${num(c)}${suffix}</span></div></div>`).join('');
 }
 const inc=(o,k,u)=>(o[k]=o[k]||new Set()).add(u);
+const knownOnly=o=>Object.fromEntries(Object.entries(o).filter(([k])=>!isUnknownName(k)));
 
 function render(chartsOnly){
   const recs=RAW;
@@ -322,8 +324,8 @@ function render(chartsOnly){
 
   // tops
   const by=(f,w)=>{const o={};uids.forEach(u=>{const k=f(PROF[u]);o[k]=w?(o[k]||0)+(PROF[u].total_ai_credits||0):(o[k]||new Set()).add(u)});return o};
-  topList('topCities',by(p=>p.city||'Inconnue'),'teal-bar');
-  topList('topRegions',by(p=>p.region||'Inconnue'),'purple-bar');
+  topList('topCities',knownOnly(by(p=>p.city||'Inconnue')),'teal-bar');
+  topList('topRegions',knownOnly(by(p=>p.region||'Inconnue')),'purple-bar');
   topList('topManu',by(p=>p.device_manufacturer||'Inconnu'),'blue-bar');
   topList('topModels',by(p=>p.device_model||'Inconnu'),'amber-bar');
   topList('topVer',by(p=>p.app_version?'v'+p.app_version:'Inconnue'),'green-bar');
@@ -350,7 +352,7 @@ function render(chartsOnly){
   const d7=[...new Set(RAW.map(r=>r.d))].sort().slice(-7);
   mk('gradeDayChart',{type:'bar',data:{labels:d7,datasets:ge.slice(0,6).map(([gr],i)=>({label:gr,backgroundColor:dim(PAL[i%PAL.length],.85),borderRadius:4,
     data:d7.map(d=>new Set(RAW.filter(r=>r.d===d&&gradeOf(r.uid)===gr).map(r=>r.uid)).size)}))},options:baseOpt(true,true)});
-  buildMap(by(p=>p.city||'Inconnue'));
+  buildMap(knownOnly(by(p=>p.city||'Inconnue')));
 }
 
 // ── Rapports ──
@@ -431,7 +433,7 @@ function heat(t){const s=[[0,[29,158,117]],[.35,[250,210,60]],[.7,[240,130,40]],
   for(let i=0;i<3;i++)if(t>=s[i][0]&&t<=s[i+1][0]){a=s[i];b=s[i+1];break}
   const f=(t-a[0])/(b[0]-a[0]||1);return`rgb(${a[1].map((v,i)=>Math.round(v+(b[1][i]-v)*f)).join(',')})`}
 function buildMap(cityMap){
-  const cities=Object.entries(cityMap).map(([k,v])=>[k,v.size]).filter(([n])=>n!=='Inconnue').sort((a,b)=>b[1]-a[1]);
+  const cities=Object.entries(cityMap).map(([k,v])=>[k,v.size]).filter(([n])=>!isUnknownName(n)).sort((a,b)=>b[1]-a[1]);
   const load=document.getElementById('mapLoading');
   if(map){map.remove();map=null}
   if(!cities.length){load.style.display='flex';load.textContent='Aucune ville à afficher';return}
