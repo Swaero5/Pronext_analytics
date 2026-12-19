@@ -1,0 +1,10 @@
+[
+  {"date": "2026-12-19", "id": "5ef4a4a2d054", "strategy": "QUIZ", "is_error": false, "error_kind": null, "app_version": "1.4.1", "has_comment": true, "anomaly": false},
+  {"date": "2026-12-11", "id": "c52574034e05", "strategy": "FLASHCARDS", "is_error": false, "error_kind": null, "app_version": null, "has_comment": false, "anomaly": false},
+  {"date": "2026-12-04", "id": "c52574034e05", "strategy": "GEMINI_JSON", "is_error": true, "error_kind": "Modèle surchargé (503)", "app_version": "1.4.1", "has_comment": false, "anomaly": false},
+  {"date": "2026-11-28", "id": "5ef4a4a2d054", "strategy": "GEMINI_JSON", "is_error": true, "error_kind": "Délai dépassé (timeout)", "app_version": "1.4.1", "has_comment": false, "anomaly": true},
+  {"date": "2026-11-28", "id": "c52574034e05", "strategy": "BRIEFING", "is_error": false, "error_kind": null, "app_version": null, "has_comment": true, "anomaly": false},
+  {"date": "2026-11-28", "id": "c52574034e05", "strategy": "REVISION", "is_error": false, "error_kind": null, "app_version": null, "has_comment": true, "anomaly": true},
+  {"date": "2026-11-28", "id": "c52574034e05", "strategy": "GEMINI_JSON", "is_error": true, "error_kind": "Modèle surchargé (503)", "app_version": "1.4.1", "has_comment": false, "anomaly": true},
+  {"date": "2026-11-28", "id": "c52574034e05", "strategy": "FLASHCARDS", "is_error": true, "error_kind": "Limite de requêtes", "app_version": null, "has_comment": false, "anomaly": true}
+]
