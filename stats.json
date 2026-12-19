@@ -1,8 +1,8 @@
 {
   "2026-01-29": {
-    "fe8d89b3ece9": {}
+    "c52574034e05": {"region": "Île-de-France", "device_manufacturer": "samsung", "android_api": 38, "app_version": "1.4.1", "first_seen": "2026-01-29", "last_seen": "2026-01-29", "days_active_last_30": 0, "total_ai_credits": 0, "grade_level": "Collège", "city": "Autre", "device_model": "Autre"}
   },
   "2026-12-19": {
-    "c52574034e05": {"region": "Pays de la Loire", "device_manufacturer": "samsung", "android_api": 37, "app_version": "1.4.1", "first_seen": "2026-12-09", "last_seen": "2026-12-19", "days_active_last_30": 13, "total_ai_credits": 11, "grade_level": "Terminale", "city": "Autre", "device_model": "Autre"}
+    "c52574034e05": {"region": "Pays de la Loire", "device_manufacturer": "samsung", "android_api": 37, "app_version": "1.4.1", "first_seen": "2026-12-14", "last_seen": "2026-12-19", "days_active_last_30": 6, "total_ai_credits": 1, "grade_level": "Inconnue", "city": "Autre", "device_model": "Autre"}
   }
 }
