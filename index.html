@@ -151,11 +151,6 @@ td{padding:9px 6px;border-top:1px solid var(--border)}.tag{background:var(--cora
     <div class="chart-wrap-sm"><canvas id="gradeChart"></canvas></div>
   </div>
 </div>
-<div class="chart-card">
-  <div class="chart-title">Utilisateurs actifs par classe</div><div class="chart-sub">7 derniers jours</div>
-  <div class="chart-wrap-sm"><canvas id="gradeDayChart"></canvas></div>
-</div>
-
 <div class="section-title">Crédits IA</div>
 <div class="credits-card" id="credits"></div>
 <div class="chart-card">
@@ -187,7 +182,7 @@ td{padding:9px 6px;border-top:1px solid var(--border)}.tag{background:var(--cora
 <div class="section-title">Rapports utilisateurs</div>
 <div class="cards-grid" id="repKpis"><div class="chart-sub">Chargement des rapports…</div></div>
 <div class="chart-card">
-  <div class="chart-title">Rapports par jour</div><div class="chart-sub">Réussis et en erreur</div>
+  <div class="chart-title">Rapports par mois</div><div class="chart-sub">Réussis et en erreur</div>
   <div class="chart-wrap-sm"><canvas id="repChart"></canvas></div>
 </div>
 <div class="row3">
@@ -348,10 +343,6 @@ function render(chartsOnly){
   const gc={};Object.keys(PROF).forEach(u=>{const k=gradeOf(u);gc[k]=(gc[k]||0)+1});
   const ge=Object.entries(gc).sort((a,b)=>b[1]-a[1]);
   donut('gradeChart',ge.map(e=>e[0]),ge.map(e=>e[1]),ge.map((_,i)=>dim(PAL[i%PAL.length],.85)));
-  // actifs par jour et par classe (7 derniers jours, toutes classes)
-  const d7=[...new Set(RAW.map(r=>r.d))].sort().slice(-7);
-  mk('gradeDayChart',{type:'bar',data:{labels:d7,datasets:ge.slice(0,6).map(([gr],i)=>({label:gr,backgroundColor:dim(PAL[i%PAL.length],.85),borderRadius:4,
-    data:d7.map(d=>new Set(RAW.filter(r=>r.d===d&&gradeOf(r.uid)===gr).map(r=>r.uid)).size)}))},options:baseOpt(true,true)});
   buildMap(knownOnly(by(p=>p.city||'Inconnue')));
 }
 
@@ -386,11 +377,12 @@ function renderReports(){
     ['green','psychology','Réponses IA douteuses',bads.length,'kind = Mauvaise réponse IA']
   ];
   document.getElementById('repKpis').innerHTML=cards.map(([c,i,l,v,s])=>`<div class="stat-card ${c}"><div class="card-icon"><span class="material-symbols-rounded">${i}</span></div><div class="card-label">${l}</div><div class="card-value">${v}</div><div class="card-sub">${s}</div></div>`).join('');
-  const days=[...new Set(REPS.map(r=>r.date.slice(0,10)))].sort();
-  const cnt=(d,e)=>REPS.filter(r=>r.date.slice(0,10)===d&&!!r.is_error===e).length;
-  mk('repChart',{type:'bar',data:{labels:days,datasets:[
-    {label:'Réussis',data:days.map(d=>cnt(d,false)),backgroundColor:dim(C.teal,.8),borderRadius:6},
-    {label:'Erreurs',data:days.map(d=>cnt(d,true)),backgroundColor:dim(C.coral,.85),borderRadius:6}]},options:baseOpt(true,true)});
+  const months=[...new Set(REPS.map(r=>r.date.slice(0,7)))].sort();
+  const MFR=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+  const cnt=(m,e)=>REPS.filter(r=>r.date.slice(0,7)===m&&!!r.is_error===e).length;
+  mk('repChart',{type:'bar',data:{labels:months.map(m=>{const[y,mo]=m.split('-');return MFR[+mo-1]+' '+y}),datasets:[
+    {label:'Réussis',data:months.map(m=>cnt(m,false)),backgroundColor:dim(C.teal,.8),borderRadius:6},
+    {label:'Erreurs',data:months.map(m=>cnt(m,true)),backgroundColor:dim(C.coral,.85),borderRadius:6}]},options:baseOpt(true,true)});
   const tally=f=>{const o={};REPS.forEach(r=>{const k=f(r);if(k)o[k]=(o[k]||0)+1});return o};
   topList('repStrat',tally(r=>r.strategy),'blue-bar');
   topList('repErr',tally(errKind),'coral-bar');
