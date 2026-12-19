@@ -356,18 +356,14 @@ function render(chartsOnly){
 }
 
 // ── Rapports ──
-const REP_URL='https://raw.githubusercontent.com/Swaero5/pronext-stats/refs/heads/main/reports.json';
+const REP_URL='https://raw.githubusercontent.com/Swaero5/Pronext_analytics/main/reports.json';
 let REPS=[],repF='all';
-const FILTERS=[['all','Tous'],['err','Erreurs'],['com','Commentaires'],['ano','Anomalies']];
-const userCom=r=>r.comment&&!/\n\tat |^[\w$]+(\.[\w$]+)+(Exception|Error)/.test(r.comment)?r.comment.trim():'';
-const errKind=r=>{if(!r.is_error)return null;const t=((r.response||'')+' '+(r.comment||'')).toLowerCase();
-  if(/503|high demand|unavailable/.test(t))return'Modèle surchargé (503)';
-  if(/timeout/.test(t))return'Délai dépassé (timeout)';
-  if(/limite de requ|429|quota/.test(t))return'Limite de requêtes';
-  return'Autre erreur'};
-const verOf=r=>(/App Version:\s*([\w.\-]+)/.exec(r.render_info||'')||[])[1]||null;
-const anomaly=r=>/ÉCHÉANCE : Dans -\d+ jours/.test(r.prompt||'')?'Échéance négative dans le prompt':null;
-const fdt=d=>fmt(d.slice(0,10))+' '+d.slice(11,16);
+const FILTERS=[['all','Tous'],['err','Erreurs'],['com','Commentaires'],['ano','Anomalies'],['bad','Réponses IA douteuses']];
+const hasCom=r=>!!r.has_comment;
+const isAno=r=>!!r.anomaly;
+const errKind=r=>r.is_error?(r.error_kind||(r.http_code?'Erreur HTTP '+r.http_code:'Erreur IA')):null;
+const verOf=r=>r.app_version||null;
+const fdt=r=>fmt(r.date)+' à '+(r.hour||'—')+'h';
 const trunc=(t,n)=>{t=String(t||'');return esc(t.length>n?t.slice(0,n)+'\n… ('+(t.length-n)+' caractères de plus)':t)};
 
 function loadReports(){
@@ -379,14 +375,15 @@ function loadReports(){
 }
 function setRepF(k,btn){repF=k;btn.parentNode.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderRepList()}
 function renderReports(){
-  const n=REPS.length,errs=REPS.filter(r=>r.is_error),coms=REPS.filter(userCom),anos=REPS.filter(anomaly);
-  const week=REPS.filter(r=>r.date.slice(0,10)>iso(7)).length;
+  const n=REPS.length,errs=REPS.filter(r=>r.is_error),coms=REPS.filter(hasCom),anos=REPS.filter(isAno),bads=REPS.filter(r=>(r.kind||'').toLowerCase().includes('mauvaise'));
+  const week=REPS.filter(r=>r.date>iso(7)).length;
   const cards=[
     ['blue','flag','Rapports',n,`${week} sur 7 jours`],
     ['coral','error','Erreurs',errs.length,n?Math.round(errs.length/n*100)+'% des rapports':'—'],
-    ['teal','chat','Commentaires',coms.length,'écrits par les utilisateurs'],
+    ['teal','chat','Commentaires',coms.length,'signalements avec commentaire'],
     ['purple','group','Rapporteurs',new Set(REPS.map(r=>r.id)).size,'utilisateurs distincts'],
-    ['amber','warning','Anomalies',anos.length,'détectées dans les prompts']
+    ['amber','warning','Anomalies',anos.length,'rapports marqués anormaux'],
+    ['green','psychology','Réponses IA douteuses',bads.length,'kind = Mauvaise réponse IA']
   ];
   document.getElementById('repKpis').innerHTML=cards.map(([c,i,l,v,s])=>`<div class="stat-card ${c}"><div class="card-icon"><span class="material-symbols-rounded">${i}</span></div><div class="card-label">${l}</div><div class="card-value">${v}</div><div class="card-sub">${s}</div></div>`).join('');
   const days=[...new Set(REPS.map(r=>r.date.slice(0,10)))].sort();
@@ -401,22 +398,28 @@ function renderReports(){
   renderRepList();
 }
 function renderRepList(){
-  const f={all:()=>1,err:r=>r.is_error,com:userCom,ano:anomaly}[repF];
+  const f={all:()=>1,err:r=>r.is_error,com:hasCom,ano:isAno,bad:r=>(r.kind||'').toLowerCase().includes('mauvaise')}[repF];
   const list=REPS.filter(f);
   document.getElementById('repCount').textContent=`${list.length} rapport${list.length>1?'s':''}${list.length>40?' · 40 plus récents affichés':''}`;
   document.getElementById('repList').innerHTML=list.slice(0,40).map(r=>{
-    const ek=errKind(r),an=anomaly(r),uc=userCom(r);
+    const ek=errKind(r),an=isAno(r),vc=verOf(r);
     return`<details class="rep"><summary>
       <span class="tag ${r.is_error?'':'ok'}">${r.is_error?'Erreur':'OK'}</span>
       <span>${esc(r.strategy||'—')} · ${esc(r.subject||'—')}</span>
-      ${ek?`<span class="tag warn">${esc(ek)}</span>`:''}${an?`<span class="tag warn">${esc(an)}</span>`:''}
-      <span class="meta">${esc(fdt(r.date))} · ${esc(String(r.id||'').slice(0,6))} · ${esc(verOf(r)?'v'+verOf(r):'')}</span></summary>
-      ${uc?`<div class="ucom">💬 ${esc(uc)}</div>`:''}
-      ${r.homework?`<h4>Devoir / contexte</h4><pre>${trunc(r.homework,500)}</pre>`:''}
-      <h4>Réponse</h4><pre>${trunc(r.response,1500)}</pre>
-      ${r.is_error&&r.comment&&!uc?`<h4>Trace d'erreur</h4><pre>${trunc(r.comment,800)}</pre>`:''}
-      <h4>Prompt</h4><pre>${trunc(r.prompt,1500)}</pre>
-      <h4>Rendu</h4><pre>${trunc(r.render_info,300)}</pre></details>`}).join('')||'<div style="color:var(--text-3);padding:16px 0">Aucun rapport dans cette catégorie.</div>';
+      ${r.kind?`<span class="tag ${String(r.kind).toLowerCase().includes('erreur')?'warn':''}">${esc(r.kind)}</span>`:''}
+      ${ek?`<span class="tag warn">${esc(ek)}</span>`:''}${an?`<span class="tag warn">Anomalie</span>`:''}
+      <span class="meta">${esc(fdt(r))} · ${esc(String(r.id||'').slice(0,6))} · ${esc(vc?'v'+vc:'')}</span></summary>
+      ${r.error_summary?`<h4>Résumé de l'erreur</h4><pre>${trunc(r.error_summary,800)}</pre>`:''}
+      ${r.http_code?`<h4>Code HTTP</h4><pre>${esc(r.http_code)}</pre>`:''}
+      <h4>Détails</h4><pre>Stratégie : ${esc(r.strategy||'—')}
+Matière / sujet : ${esc(r.subject||'—')}
+Type de rapport (kind) : ${esc(r.kind||'—')}
+Erreur : ${r.is_error?'oui':'non'}${r.http_code?` (HTTP ${esc(r.http_code)})`:''}
+Type d'erreur : ${esc(r.error_kind||'—')}
+Réponse vide : ${r.empty_response?'oui':'non'}
+Commentaire utilisateur : ${r.has_comment?'oui':'non'}
+Anomalie : ${r.anomaly?'oui':'non'}
+Version de l'app : ${esc(vc?'v'+vc:'—')}</pre></details>`}).join('')||'<div style="color:var(--text-3);padding:16px 0">Aucun rapport dans cette catégorie.</div>';
 }
 
 // ── Carte ──
