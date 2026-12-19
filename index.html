@@ -449,6 +449,8 @@ function buildMap(cityMap){
     const cached=name.toLowerCase().trim() in cache,wait=cached?0:delay;if(!cached)delay+=1100;
     setTimeout(()=>geocode(name,cache).then(c=>{
       if(m!==map)return;pending--;
+      // hors France métropolitaine (ex. VPN) : on ignore
+      if(c&&(c.lat<41||c.lat>51.5||c.lon<-5.5||c.lon>9.8))c=null;
       if(c){const t=count/max,col=heat(t),pop=`<div class="map-popup-name">${esc(name)}</div><div class="map-popup-count">${count} utilisateur${count>1?'s':''} unique${count>1?'s':''}</div>`;
         if(c.geojson){const l=L.geoJSON(c.geojson,{style:{color:col,weight:2,fillColor:col,fillOpacity:.25+.4*t}}).addTo(m).bindPopup(pop);bounds.push(l.getBounds())}
         else{L.circleMarker([c.lat,c.lon],{radius:8+Math.sqrt(t)*18,color:col,weight:2,fillColor:col,fillOpacity:.35}).addTo(m).bindPopup(pop);bounds.push([c.lat,c.lon])}}
