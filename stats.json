@@ -105,7 +105,7 @@
     "ea8aab876637": {"region": "Pays de la Loire", "device_manufacturer": "samsung", "android_api": 35, "app_version": "1.4.1", "first_seen": "2026-12-13", "last_seen": "2026-12-18", "days_active_last_30": 3, "total_ai_credits": 0, "grade_level": "Terminale", "city": "Nantes", "device_model": "Autre"}
   },
   "2026-12-19": {
-    "5ef4a4a2d054": {"region": "Pays de la Loire", "device_manufacturer": "samsung", "android_api": 36, "app_version": "1.4.1", "first_seen": "2026-12-14", "last_seen": "2026-12-19", "days_active_last_30": 4, "total_ai_credits": 0, "grade_level": "Terminale", "city": "Coueron", "device_model": "Autre"},
+    "5ef4a4a2d054": {"region": "Pays de la Loire", "device_manufacturer": "samsung", "android_api": 36, "app_version": "1.4.1", "first_seen": "2026-11-28", "last_seen": "2026-12-19", "days_active_last_30": 12, "total_ai_credits": 0, "grade_level": "Terminale", "city": "Coueron", "device_model": "Autre"},
     "c52574034e05": {"region": "Pays de la Loire", "device_manufacturer": "samsung", "android_api": 37, "app_version": "1.4.1", "first_seen": "2026-12-09", "last_seen": "2026-12-19", "days_active_last_30": 13, "total_ai_credits": 9, "grade_level": "Terminale", "city": "Nantes", "device_model": "Autre"}
   },
   "2026-12-21": {
