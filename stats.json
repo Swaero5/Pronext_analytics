@@ -13,6 +13,6 @@
     "2f47ffc4b278": {"region": "Inconnu", "device_manufacturer": "motorola", "android_api": 34, "app_version": "1.4.1", "first_seen": "2026-12-22", "last_seen": "2026-12-22", "days_active_last_30": 1, "total_ai_credits": 0, "grade_level": "Inconnue", "city": "Inconnu", "device_model": "moto e14"}
   },
   "2026-12-23": {
-    "2f47ffc4b278": {"region": "Pays de la Loire", "device_manufacturer": "motorola", "android_api": 34, "app_version": "1.4.1", "first_seen": "2026-12-13", "last_seen": "2026-12-23", "days_active_last_30": 9, "total_ai_credits": 0, "grade_level": "Terminale", "city": "Coueron", "device_model": "moto e14"}
+    "2f47ffc4b278": {"region": "Inconnu", "device_manufacturer": "motorola", "android_api": 34, "app_version": "1.4.1", "first_seen": "2026-12-23", "last_seen": "2026-12-23", "days_active_last_30": 1, "total_ai_credits": 0, "grade_level": "Inconnue", "city": "Inconnu", "device_model": "moto e14"}
   }
 }
