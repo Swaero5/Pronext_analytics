@@ -20,7 +20,7 @@
   "2026-12-23": {
     "2f47ffc4b278": {"region": "Pays de la Loire", "device_manufacturer": "motorola", "android_api": 34, "app_version": "1.4.1", "first_seen": "2026-12-13", "last_seen": "2026-12-23", "days_active_last_30": 9, "total_ai_credits": 0, "grade_level": "Terminale", "city": "Coueron", "device_model": "moto e14"},
     "9395982ee4ad": {"region": "Pays de la Loire", "device_manufacturer": "WIKO", "android_api": 30, "app_version": "1.4.1", "first_seen": "2026-11-29", "last_seen": "2026-12-23", "days_active_last_30": 6, "total_ai_credits": 0, "grade_level": "Terminale", "city": "Nantes", "device_model": "WIKO T10"},
-    "c52574034e05": {"region": "Pays de la Loire", "device_manufacturer": "samsung", "android_api": 37, "app_version": "1.4.1", "first_seen": "2026-12-09", "last_seen": "2026-12-23", "days_active_last_30": 15, "total_ai_credits": 11, "grade_level": "Terminale", "city": "Nantes", "device_model": "SM-S918B"}
+    "c52574034e05": {"region": "Pays de la Loire", "device_manufacturer": "samsung", "android_api": 37, "app_version": "1.4.1", "first_seen": "2026-12-14", "last_seen": "2026-12-23", "days_active_last_30": 10, "total_ai_credits": 1, "grade_level": "Inconnue", "city": "Coueron", "device_model": "SM-S918B"}
   },
   "2026-12-24": {
     "2f47ffc4b278": {"region": "Pays de la Loire", "device_manufacturer": "motorola", "android_api": 34, "app_version": "1.4.1", "first_seen": "2026-12-23", "last_seen": "2026-12-24", "days_active_last_30": 2, "total_ai_credits": 0, "grade_level": "Inconnue", "city": "Coueron", "device_model": "moto e14"}
