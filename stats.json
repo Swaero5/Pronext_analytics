@@ -27,5 +27,8 @@
   },
   "2026-12-25": {
     "2f47ffc4b278": {"region": "Pays de la Loire", "device_manufacturer": "motorola", "android_api": 34, "app_version": "1.4.1", "first_seen": "2026-12-13", "last_seen": "2026-12-25", "days_active_last_30": 11, "total_ai_credits": 0, "grade_level": "Terminale", "city": "Coueron", "device_model": "moto e14"}
+  },
+  "2026-12-26": {
+    "2f47ffc4b278": {"region": "Pays de la Loire", "device_manufacturer": "motorola", "android_api": 34, "app_version": "1.4.1", "first_seen": "2026-12-25", "last_seen": "2026-12-26", "days_active_last_30": 2, "total_ai_credits": 0, "grade_level": "Inconnue", "city": "Nantes", "device_model": "moto e14"}
   }
 }
